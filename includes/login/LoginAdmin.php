@@ -94,7 +94,7 @@ class LoginAdmin extends Login
         if ($this->dataBaseConnection()) {
             $sql = 'SELECT  count(user_id) FROM users WHERE user_active = 1';
             $query = $this->db_connection->query($sql);
-            $userCnt = $query->fetchAll(PDO::FETCH_COLUMN, 'user_active');
+            $userCnt = $query->fetchAll(PDO::FETCH_COLUMN);
             return $userCnt[0];
         }
     }
@@ -494,7 +494,9 @@ class LoginAdmin extends Login
                 $this->errors[] = DB_USER_ACTIVE;
                 return false;
             }
-            $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            if ($this->db_type == 'sqlite') {
+                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            }
             $sql = "DELETE FROM users WHERE user_name = :name;";
             $query = $this->db_connection->prepare($sql);
             $query->bindValue(':name', $name, PDO::PARAM_STR);

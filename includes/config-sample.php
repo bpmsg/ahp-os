@@ -45,7 +45,7 @@
 
     // --- ini_set('error_reporting', E_ERROR | E_WARNING);
     ini_set('error_reporting', E_ALL & ~E_NOTICE);
-    ini_set('display_errors', 1); // --- Set to 0 for productive env!
+    ini_set('display_errors', 0); // --- Set to 1 for debugging only!
     ini_set('log_errors', 1);
     // execution time extended from default 30 to 60 sec
     ini_set('max_execution_time', 60);
@@ -152,7 +152,7 @@
     }
     
     // --- Protocol http or https
-    define('PROT', ($_SERVER['HTTPS'] ? "https://" : "http://"));
+    define('PROT', (!empty($_SERVER['HTTPS']) ? "https://" : "http://"));
 
     define('DB_PATH', ABS_PATH . BASE . "db/");
 
@@ -283,7 +283,7 @@
 
     // --- sets the session variable for language
     $languages = array('en','de','es','pt','tr','ru');
-    $lang = filter_input(INPUT_GET, 'lang', FILTER_SANITIZE_STRING);
+    $lang = filter_input(INPUT_GET, 'lang', FILTER_UNSAFE_RAW);
         if ($lang != null && $lang != false && in_array($lang, $languages)) {
             $lang = strtoupper($lang);
             setcookie('lang', $lang, time() + COOKIE_RUNTIME, "/", COOKIE_DOMAIN);

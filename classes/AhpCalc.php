@@ -81,7 +81,7 @@ class AhpCalc
     {
         mb_internal_encoding('UTF-8');
         global $lang;
-        $class = get_class() . $lang;
+        $class = self::class . $lang;
         $this->ahpCalcTxt = new $class();
 
         $this->n = $n;
@@ -142,7 +142,7 @@ class AhpCalc
         || filter_has_var(INPUT_GET, 'n')
         || filter_has_var(INPUT_GET, 't')) {
             // get complete parameter string
-            $para = filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
+            $para = PhpUtil::sanitizeString(filter_input_array(INPUT_GET, FILTER_UNSAFE_RAW));
             // check for n
             if (isset($para['n'])) {
                 if (filter_var($para['n'], FILTER_VALIDATE_INT, $nOpt)) {

@@ -51,7 +51,7 @@ $ahpAdm = new AhpAdmin();
 $ahpDb =  new AhpDb();
 
 // backup database
-$errflg = false;
+$errFlg = false;
 $fileList = array();
 if(substr($backupDb,-3) == ".db"){
     foreach ( glob( "db/*.*" ) as $filename){
@@ -77,7 +77,7 @@ if (isset($_POST['EXIT']) || !$login->isUserLoggedIn()) {
     header("Location: " . "includes/login/do/do-user-admin.php");
 }
 if (isset($_POST['DEL']) || isset($_POST['OPEN']) || isset($_POST['REACT'])) {
-    $para = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
+    $para = PhpUtil::sanitizeString(filter_input_array(INPUT_POST, FILTER_UNSAFE_RAW));
     if (filter_has_var(INPUT_POST, 'userName')) {
         $userName = mb_substr(preg_replace(
             '~[^\p{L}\p{N}]++~u',
@@ -87,7 +87,9 @@ if (isset($_POST['DEL']) || isset($_POST['OPEN']) || isset($_POST['REACT'])) {
     }
 
     // TODO: add menu point to download $ahpUser JSON to
-    if (isset($_POST['REACT'])) {
+    if (isset($_POST['REACT']) && $userName == "") {
+        $errMsg = "<p class='err'><br>Please select a user</p>";
+    } elseif (isset($_POST['REACT'])) {
         $ahpUser = $ahpDbBck->getUser($userName);
         // JSON encoded
         $ahpJs = json_encode($ahpUser);
@@ -113,8 +115,8 @@ if (isset($_POST['DEL']) || isset($_POST['OPEN']) || isset($_POST['REACT'])) {
     $userName = "";
 }
 if(!$errFlg) {
-    $storedUsers  = $ahpAdm->getUserNames();
-    $deletedUsers = $ahpAdmBck->getUserNames();
+    $storedUsers  = $ahpAdm->getUserNames() ?? array();
+    $deletedUsers = $ahpAdmBck->getUserNames() ?? array();
     $deletedUsers = array_diff($deletedUsers, $storedUsers);
     $storedUsers = array_values($deletedUsers);
 

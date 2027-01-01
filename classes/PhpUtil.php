@@ -37,21 +37,41 @@ class PhpUtil
     }
 
 
+    /*
+     * Replaces FILTER_SANITIZE_STRING (deprecated since PHP 8.1):
+     * strips tags and encodes quotes, recursively for arrays.
+     * @param mixed $val string, array, null or false
+     * @return mixed sanitized value; null and false are returned unchanged
+     */
+    public static function sanitizeString($val)
+    {
+        if (is_array($val)) {
+            return array_map(array(self::class, 'sanitizeString'), $val);
+        }
+        if (!is_string($val)) {
+            return $val;
+        }
+        $val = str_replace(array('"', "'"), array('&#34;', '&#39;'), $val);
+        // the old filter also treated "<" followed by white space as a tag
+        return strip_tags(preg_replace('/<(?=\s)/', '<a', $val));
+    }
+
+
     /* Get clients IP address */
     public function get_client_ip()
     {
         $ipaddress = '';
-        if ($_SERVER['HTTP_CLIENT_IP']) {
+        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
             $ipaddress = $_SERVER['HTTP_CLIENT_IP'];
-        } elseif ($_SERVER['HTTP_X_FORWARDED_FOR']) {
+        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
             $ipaddress = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } elseif ($_SERVER['HTTP_X_FORWARDED']) {
+        } elseif (!empty($_SERVER['HTTP_X_FORWARDED'])) {
             $ipaddress = $_SERVER['HTTP_X_FORWARDED'];
-        } elseif ($_SERVER['HTTP_FORWARDED_FOR']) {
+        } elseif (!empty($_SERVER['HTTP_FORWARDED_FOR'])) {
             $ipaddress = $_SERVER['HTTP_FORWARDED_FOR'];
-        } elseif ($_SERVER['HTTP_FORWARDED']) {
+        } elseif (!empty($_SERVER['HTTP_FORWARDED'])) {
             $ipaddress = $_SERVER['HTTP_FORWARDED'];
-        } elseif ($_SERVER['REMOTE_ADDR']) {
+        } elseif (!empty($_SERVER['REMOTE_ADDR'])) {
             $ipaddress = $_SERVER['REMOTE_ADDR'];
         } else {
             $ipaddress = '';

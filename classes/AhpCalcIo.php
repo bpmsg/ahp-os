@@ -60,7 +60,7 @@ class AhpCalcIo extends AhpCalc
     public function txtDownload($fname, $txt, $content_type="text/csv")
     {
         $txt = mb_convert_encoding($txt, 'UTF-16LE', 'UTF-8');
-        $flen = mb_strlen($txt);
+        $flen = strlen($txt); // bytes, not characters
         if ($flen == 0) {
             echo "<span class='err'>Error: empty text file</span>";
             return 0;
@@ -136,7 +136,7 @@ class AhpCalcIo extends AhpCalc
         . self::NEWL;
         $txtbuf .= number_format($this->evm_eval, ROUND, $ds, $ts) . $fs
         . number_format($this->cr_alo, ROUND, $ds, $ts) . self::NEWL;
-        return utf8_decode($txtbuf);
+        return mb_convert_encoding($txtbuf, 'ISO-8859-1', 'UTF-8');
     }
 
 

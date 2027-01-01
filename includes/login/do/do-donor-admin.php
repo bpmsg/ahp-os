@@ -73,7 +73,7 @@ function validateFormData($trD = array())
     global $validateDate;
     // strip all tags (FILTER_SANITIZE_STRING)
 
-    $fData = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
+    $fData = PhpUtil::sanitizeString(filter_input_array(INPUT_POST, FILTER_UNSAFE_RAW));
     // [^\p{L}\p{N}\-\&] except letters, numeric chars, hyphen and ampersand, ~u UTF-8 ?
     if (isset($fData['formToken']) && $fData['formToken'] != $_SESSION['formToken']) {
         $err .= "<span class='err'>Form input error. </span>";

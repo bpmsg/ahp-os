@@ -85,7 +85,7 @@ if ($login->isUserLoggedIn() && in_array($_SESSION['user_id'], $admin)) {
         echo "$mnth ", $reg['F'][$mnth], " users<br>";
     }
     $cnt = array_sum($reg['F']);
-    $ym = strftime('%Y-%m', time()); // current month
+    $ym = date('Y-m'); // current month
     echo "<p>$ym: <span class='res'>", $reg['I'][$ym],
     "</span> registrations, <span class='res'>", $reg['D'][$ym],
     "</span> deletions.</br>";

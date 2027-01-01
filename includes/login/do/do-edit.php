@@ -26,7 +26,7 @@ session_start();
 
 $version = substr('$LastChangedDate: 2022-02-27 14:35:52 +0800 (So, 27 Feb 2022) $', 18, 10);
 $rev = trim('$Rev: 176 $', "$");
-$url = htmlspecialchars($_SERVER['HTTP_REFERER']);
+$url = htmlspecialchars($_SERVER['HTTP_REFERER'] ?? '');
 
 $login = new Login();
 

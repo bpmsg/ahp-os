@@ -95,7 +95,7 @@ if ($login->isUserLoggedIn() === true) {
 
     // --- OPEN ---
     if (isset($_POST['OPEN'])) {
-        $para = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
+        $para = PhpUtil::sanitizeString(filter_input_array(INPUT_POST, FILTER_UNSAFE_RAW));
         if (filter_has_var(INPUT_POST, 'sessionName')) {
             $sessionName = mb_substr(preg_replace(
                 '~[^\p{L}\p{N}]++~u',
@@ -150,7 +150,7 @@ if ($login->isUserLoggedIn() === true) {
             if ($pd['project_author'] != $name) {
                 $errMsg = $sessionAdmin->err['noAuth'];
             } else {
-                foreach ($_SESSION['ipart'] as $pn) {
+                foreach ($_SESSION['ipart'] ?? array() as $pn) {
                     if ($ahpDb->delParticipant($sessionName, $pn) == true) {
                         $pndel .= $pn . " ";
                     } else {

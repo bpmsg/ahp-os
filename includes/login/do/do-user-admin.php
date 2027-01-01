@@ -85,7 +85,7 @@ if (isset($_POST['chk'])) {
 if (isset($_POST['DEL']) || isset($_POST['DELALL'])
     || isset($_POST['OPEN']) || isset($_POST['DEACT'])
     || isset($_POST['REACT'])) {
-    $para = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
+    $para = PhpUtil::sanitizeString(filter_input_array(INPUT_POST, FILTER_UNSAFE_RAW));
     if (filter_has_var(INPUT_POST, 'user_name')) {
         $userName = $para['user_name'];
     }
