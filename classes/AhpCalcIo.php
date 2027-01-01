@@ -136,7 +136,7 @@ class AhpCalcIo extends AhpCalc
         . self::NEWL;
         $txtbuf .= number_format($this->evm_eval, ROUND, $ds, $ts) . $fs
         . number_format($this->cr_alo, ROUND, $ds, $ts) . self::NEWL;
-        return utf8_decode($txtbuf);
+        return mb_convert_encoding($txtbuf, 'ISO-8859-1', 'UTF-8');
     }
 
 

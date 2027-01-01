@@ -26,7 +26,10 @@
 */
 include 'includes/phpgraphlib/phpgraphlib.php';
         $graph = new PHPGraphLib(600, 400);
-        $data = unserialize(urldecode(stripslashes($_GET['dta'])));
+        $data = unserialize(
+            urldecode(stripslashes($_GET['dta'] ?? '')),
+            array('allowed_classes' => false)
+        );
         if (is_array($data['min']) && array_key_exists('min', $data)) {
             $graph->addData($data['min'], $data['nom'], $data['max']);
             $graph->setLegend(true);

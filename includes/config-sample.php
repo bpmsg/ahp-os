@@ -283,7 +283,7 @@
 
     // --- sets the session variable for language
     $languages = array('en','de','es','pt','tr','ru');
-    $lang = filter_input(INPUT_GET, 'lang', FILTER_SANITIZE_STRING);
+    $lang = filter_input(INPUT_GET, 'lang', FILTER_UNSAFE_RAW);
         if ($lang != null && $lang != false && in_array($lang, $languages)) {
             $lang = strtoupper($lang);
             setcookie('lang', $lang, time() + COOKIE_RUNTIME, "/", COOKIE_DOMAIN);

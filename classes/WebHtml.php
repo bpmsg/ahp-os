@@ -78,6 +78,7 @@ class WebHtml
 
     /* Display of language selection */
     public function displayLanguageSelection(){
+        $urlAct = htmlspecialchars($_SERVER['PHP_SELF']);
         echo "<p>Language: <a href='", $urlAct, "?lang=en'>English</a>
            &nbsp;&nbsp;<a href='", $urlAct, "?lang=de'>Deutsch</a>
            &nbsp;&nbsp;<a href='", $urlAct, "?lang=es'>Español</a>

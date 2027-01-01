@@ -93,6 +93,8 @@ class AhpGroup
 
     public $err = array();
     public $wrn = array();
+    public $wpm = false;        // weighted product method
+    private $colors;            // class for color palettes
 
     public $ahpDb;              // class for AHP database functions
     public $ahpGroupTxt;        // language class
@@ -141,7 +143,7 @@ class AhpGroup
     {
         mb_internal_encoding('UTF-8');
         global $lang;
-        $class = get_class() . $lang;
+        $class = self::class . $lang;
         $this->ahpGroupTxt = new $class();
         $this->lang = $lang;
 
@@ -320,7 +322,7 @@ class AhpGroup
                     // Set result and cr for participant i
                     $this->prio[$i+1][$node] = array_combine($branch, $resPrio['evm_evec']);
                     $this->cr[$i+1][$node] = $resPrio['cr'];
-                    $this->cr[$i+1]['pTot'] = max($resPrio['cr'], $this->cr[$i+1]['pTot']);
+                    $this->cr[$i+1]['pTot'] = max($resPrio['cr'], $this->cr[$i+1]['pTot'] ?? null);
                     // here we can set uncertainties based on measurement error theory
                     // $resmax[$node][$branch[$k]] and $resmin[$node][$branch[$k]]
                     unset($ahp);
@@ -625,7 +627,7 @@ class AhpGroup
      * @param int $kPart number of participants ("samples")
      * @return float $cor correction based on gamma max and beta min entropy
      */
-    protected function ahpShannonCor($nCrit, $mScale = 9, $kPart)
+    protected function ahpShannonCor($nCrit, $mScale, $kPart)
     {
         $halmin = $this->hamin($nCrit, $mScale);
         /* --- old version as published 2013
@@ -736,7 +738,7 @@ class AhpGroup
     /*
      * calculates weight uncertainties based on randomized variations of pwcs
      */
-    public function uncertainty($pwcr, $ahpH, $iScale, $sdFlg=0, $hierMode)
+    public function uncertainty($pwcr, $ahpH, $iScale, $sdFlg, $hierMode)
     {
         if ($hierMode) {
             $ahpH = new AhpHier($this->pj['project_hText']);
@@ -1021,7 +1023,7 @@ class AhpGroup
         // We need to reorganise the array: 1st key: Node, 2nd key: participant
         $names = $this->pSel;
         array_unshift($names, "Group");
-        $nodes = array_keys($this->prio[0]);
+        $nodes = array_keys($this->prio[0] ?? array());
         foreach($nodes as $node){
             if(is_array($this->pwcN[$node])){ // only participants with pwc input
                 $prTmp = array();
@@ -1080,7 +1082,7 @@ class AhpGroup
             $textout[] = self::NEWL . self::ENCL
                     . "Global weights by nodes and participants"
                     . self::ENCL . self::NEWL;
-            $nodes = array_keys($this->prio[0]);
+            $nodes = array_keys($this->prio[0] ?? array());
             $nodCnt = count($nodes)-1;
             foreach ($nodes as $node) {
                 if ($nodCnt>1 || $node != "pGlb") {

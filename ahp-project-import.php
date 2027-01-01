@@ -187,7 +187,7 @@ $webHtml = new WebHtml($pageTitle, 800);
 
     <!--- html Menu TODO: into views --->
     <form action="<?php echo $myUrl; ?>" method="POST" enctype="multipart/form-data">
-        <input type='hidden' name='formToken' value='<?php echo $_SESSION['formToken']; ?>'>
+        <input type='hidden' name='formToken' value='<?php echo $_SESSION['formToken'] ?? ''; ?>'>
         <fieldset><legend>AHP Project Import Menu</legend>
             <div style='display:block;float:left;padding:2px;'>
                 <input type="file" name="file" >

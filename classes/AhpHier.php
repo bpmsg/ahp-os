@@ -101,7 +101,7 @@ class AhpHier
     {
         mb_internal_encoding('UTF-8');
         global $lang;
-        $class = get_class() . $lang;
+        $class = self::class . $lang;
         $this->ahpHierTxt = new $class();
         $this->colors = new AhpColors();
 
@@ -129,7 +129,9 @@ class AhpHier
     public function newHsession()
     {
         $_SESSION['tstart'] = gettimeofday(true);
-        $_SESSION['hText'] = filter_input(INPUT_POST, 'hierarchy', FILTER_SANITIZE_STRING);
+        $_SESSION['hText'] = PhpUtil::sanitizeString(
+            filter_input(INPUT_POST, 'hierarchy', FILTER_UNSAFE_RAW)
+        );
         unset($_SESSION['pwc']);
         unset($_SESSION['alt']);
         unset($_SESSION['altNum']);
@@ -1141,7 +1143,7 @@ class AhpHier
         $ret = "";
         // if session code is given as url parameter
         if (filter_has_var(INPUT_GET, 'sc') || filter_has_var(INPUT_GET, 'pn')) {
-            $para = filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
+            $para = PhpUtil::sanitizeString(filter_input_array(INPUT_GET, FILTER_UNSAFE_RAW));
             // check for session code
             if (filter_has_var(INPUT_GET, 'sc')) {
                 $ret = preg_replace('~[^\p{L}\p{N}]++~u', ' ', $para['sc']);

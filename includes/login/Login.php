@@ -38,6 +38,7 @@ class Login
 
     public $user_name = "";
     public $refUrl = "";
+    public $lgTxt;              // language class
 
     private $db_sqlite_path = DB_PATH;
     private $dbUser = DBUSER;
@@ -68,7 +69,7 @@ class Login
         } else {
             $this->lang = $lang;
         }
-        $class = get_class() . $this->lang;
+        $class = self::class . $this->lang;
         $this->lgTxt = new $class();
 
         if (isset($_GET['logout'])) {
@@ -551,7 +552,9 @@ class Login
                 $this->errors[] = $this->lgTxt->err['unTk'];
             } else {
                 // write user's new data into database
-                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                if ($this->db_type == 'sqlite') {
+                    $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                }
                 $query_edit_user_name = $this->db_connection->prepare(
                     "UPDATE users SET user_name = :user_name 
                      WHERE user_id = :user_id;"
@@ -604,7 +607,9 @@ class Login
                 $this->errors[] = $this->lgTxt->err['emlR'];
             } else {
                 // --- write users new data into database
-                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                if ($this->db_type == 'sqlite') {
+                    $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                }
                 $query_edit_user_email = $this->db_connection->prepare(
                     "UPDATE users SET user_email = :user_email 
                      WHERE user_id = :user_id;"

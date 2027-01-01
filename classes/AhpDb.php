@@ -107,7 +107,7 @@ class AhpDb
         $this->db_name = $dbname;
         mb_internal_encoding('UTF-8');
         global $lang;
-        $class = get_class() . $lang;
+        $class = self::class . $lang;
         $this->lang = $lang;
         $this->ahpDbTxt = new $class();
         // $this->db_name = $dbname;
@@ -285,7 +285,7 @@ class AhpDb
             $query = $this->db_connection->prepare($sql);
             $query->bindValue(':sc', $sc, PDO::PARAM_STR);
             $query->execute();
-            $alt = $query->fetchAll(PDO::FETCH_COLUMN, 'alt');
+            $alt = $query->fetchAll(PDO::FETCH_COLUMN);
             if (!empty($alt)) {
                 $result[0] = array_merge($result[0], array('project_alt'=>$alt));
             }
@@ -350,7 +350,7 @@ class AhpDb
                 $query = $this->db_connection->prepare($sql);
                 $query->bindValue(':sc', $sc, PDO::PARAM_STR);
                 $query->execute();
-                $part = $query->fetchAll(PDO::FETCH_COLUMN, 'pwc_part');
+                $part = $query->fetchAll(PDO::FETCH_COLUMN);
                 return $part;
             } else {
                 $this->err[] = $this->ahpDbTxt->err['scInv'];
@@ -422,7 +422,7 @@ class AhpDb
             $query->bindValue(':sc', $sc, PDO::PARAM_STR);
             $query->bindValue(':name', $name, PDO::PARAM_STR);
             $query->execute();
-            $nodes = $query->fetchAll(PDO::FETCH_COLUMN, 'pwc_node');
+            $nodes = $query->fetchAll(PDO::FETCH_COLUMN);
         } else {
             $nodes[] = $nod;
         }
@@ -625,7 +625,9 @@ class AhpDb
     {
         if ($this->checkSessionCode($sc)) {
             try{
-                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                if ($this->db_type == 'sqlite') {
+                    $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                }
                 $sql = "DELETE FROM `projects` WHERE `project_sc` = :project_sc;";
                 $query = $this->db_connection->prepare($sql);
                 $query->bindValue(':project_sc', $sc, PDO::PARAM_STR);
@@ -686,7 +688,9 @@ class AhpDb
             }
             // Alternatives
             if (!empty($alt)) {
-                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                if ($this->db_type == 'sqlite') {
+                    $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                }
                 $sql = "INSERT INTO alternatives (project_sc, alt) 
                         VALUES (:project_sc, :alt);";
                 $queryIns = $this->db_connection->prepare($sql);
@@ -733,7 +737,9 @@ class AhpDb
             return false;
         }
         // update project data
-        $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+        if ($this->db_type == 'sqlite') {
+            $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+        }
         try {
             $sql = "UPDATE projects SET project_name = :project_name, 
                     project_description = :project_description , 
@@ -773,7 +779,9 @@ class AhpDb
         // Alternatives: then insert new ones
         if (!empty($alt)) {
             // insert new ones
-            $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            if ($this->db_type == 'sqlite') {
+                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            }
             try {
                 $sql = "INSERT INTO alternatives (project_sc, alt) 
                         VALUES (:project_sc, :alt)";
@@ -841,7 +849,9 @@ class AhpDb
                         $pwcOld = $query->fetch(PDO::FETCH_ASSOC);
                         if (is_array($pwcConv[$node]) && !empty(array_diff($pwcConv[$node], $pwcOld))) {
                             // Update pwc
-                            $this->db_connection->exec("PRAGMA foreign_keys = ON;"); // --- added
+                            if ($this->db_type == 'sqlite') {
+                                $this->db_connection->exec("PRAGMA foreign_keys = ON;"); // --- added
+                            }
                             $sql = "UPDATE pwc SET pwc_timestamp = :ts, pwc_ab = :ab, pwc_intense = :it
                                     WHERE project_sc = :sc AND pwc_part = :part AND pwc_node = :nod;";
                             $query = $this->db_connection->prepare($sql);
@@ -875,7 +885,9 @@ class AhpDb
             if (count($pwcNewNod)>0) {
                 // write new judgments
                 try {
-                    $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                    if ($this->db_type == 'sqlite') {
+                        $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+                    }
                     $sql = "INSERT INTO `pwc` (
                             `project_sc`, `pwc_part`, `pwc_timestamp`, `pwc_node`, 
                             `pwc_ab`, `pwc_intense`)
@@ -1322,7 +1334,9 @@ class AhpDb
      */
     public function restoreAlt($alt, $sc=""){        
         try {
-            $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            if ($this->db_type == 'sqlite') {
+                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            }
             $sql = "INSERT INTO alternatives ( project_sc, alt) 
                 VALUES ( :project_sc, :alt);";
             $queryIns = $this->db_connection->prepare($sql);
@@ -1350,7 +1364,9 @@ class AhpDb
      */
     public function restorePwc($pwc, $sc=""){
         try {
-            $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            if ($this->db_type == 'sqlite') {
+                $this->db_connection->exec("PRAGMA foreign_keys = ON;");
+            }
             $sql = "INSERT INTO pwc ( project_sc, pwc_part, pwc_timestamp, pwc_node, pwc_ab, pwc_intense ) 
                 VALUES ( :project_sc, :pwc_part, :pwc_timestamp, :pwc_node, :pwc_ab, :pwc_intense );";
             $queryIns = $this->db_connection->prepare($sql);

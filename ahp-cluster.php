@@ -201,7 +201,7 @@ $login = new Login();
     }
 
 
-    if (!$new || $thrFl) {
+    if (!$new || !empty($thrFl)) {
         // --- Do analysis for $priorities['Priorities'][$node]
         $fct = ($node == 'pTot' && $ndCnt != 2) ? "S" : "S*";
         $ahpCluster = new AhpCluster(
@@ -300,7 +300,7 @@ if ($login->isUserLoggedIn() === false) {
         if (empty($err)) {
             $ahpCluster->printThrhTable();
             // --- determine threshold
-            if ($thrFl) {
+            if (!empty($thrFl)) {
                 echo "<p class='msg'>
                 Manual threshold is set to <span class='var'>$threshold</span></p>";
             } else {
