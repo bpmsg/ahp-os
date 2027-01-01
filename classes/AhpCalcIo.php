@@ -60,7 +60,7 @@ class AhpCalcIo extends AhpCalc
     public function txtDownload($fname, $txt, $content_type="text/csv")
     {
         $txt = mb_convert_encoding($txt, 'UTF-16LE', 'UTF-8');
-        $flen = mb_strlen($txt);
+        $flen = strlen($txt); // bytes, not characters
         if ($flen == 0) {
             echo "<span class='err'>Error: empty text file</span>";
             return 0;

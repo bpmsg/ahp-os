@@ -45,7 +45,7 @@
 
     // --- ini_set('error_reporting', E_ERROR | E_WARNING);
     ini_set('error_reporting', E_ALL & ~E_NOTICE);
-    ini_set('display_errors', 1); // --- Set to 0 for productive env!
+    ini_set('display_errors', 0); // --- Set to 1 for debugging only!
     ini_set('log_errors', 1);
     // execution time extended from default 30 to 60 sec
     ini_set('max_execution_time', 60);
@@ -152,7 +152,7 @@
     }
     
     // --- Protocol http or https
-    define('PROT', ($_SERVER['HTTPS'] ? "https://" : "http://"));
+    define('PROT', (!empty($_SERVER['HTTPS']) ? "https://" : "http://"));
 
     define('DB_PATH', ABS_PATH . BASE . "db/");
 

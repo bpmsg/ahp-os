@@ -47,6 +47,7 @@ class Registration
     private $dbPass = DBPASS;          // Password for mysql
     private $db_connection = null;     // object database connection
     private $lang;                     // language
+    public $rgTxt;                     // language class
 
 
 /*

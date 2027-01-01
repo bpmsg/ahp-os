@@ -1399,7 +1399,9 @@ class AhpDb
     {
         $insState = true;
         if ($this->databaseConnection()) {
-            $this->db_connection->exec("SET autocommit=0");
+            if ($this->db_type == 'mysql') {
+                $this->db_connection->exec("SET autocommit=0");
+            }
             $this->db_connection->exec(($this->db_type == 'sqlite' ? "BEGIN TRANSACTION;" : "START TRANSACTION;"));
 
             // write user data
@@ -1478,7 +1480,9 @@ class AhpDb
             }
             // --- COMMIT all inserts
             $this->db_connection->exec("COMMIT;");
-            $this->db_connection->exec("SET autocommit=0");
+            if ($this->db_type == 'mysql') {
+                $this->db_connection->exec("SET autocommit=0");
+            }
             return true;
         }
         $this->err[] .= "Restore error for $userName, no database connection.";

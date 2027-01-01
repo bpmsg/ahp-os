@@ -798,7 +798,8 @@ class AhpGroup
                 $this->wrn[] = sprintf($this->ahpGroupTxt->wrn['nUncEst1'], $node);
             }
 
-            if ($sdFlg) {
+            // a standard deviation needs at least two valid simulations
+            if ($sdFlg && $pc > 1) {
                 for ($i=0; $i< $n; $i++) {
                     // standard deviation
                     $resex2[$node][$branch[$i]]

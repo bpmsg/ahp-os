@@ -53,8 +53,8 @@ work fine. Using `mysql`, create an empty database first.
 You can check with phpinfo() under PDO, PDO support. 
 Run `db/ahp-sql-create.php` to create the necessary tables and triggers.
 
-AHP-OS is tested to run with PHP version 7.2, 7.3, and 7.4.9, 
-sqlite 3.22 and 5.5.5-10.3.29-MariaDB.
+AHP-OS is tested to run with PHP version 7.2, 7.3, 7.4 and 8.3, 
+sqlite 3 and MariaDB 10.3 and 10.11.
 
 ## Usage
 

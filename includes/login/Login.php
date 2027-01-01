@@ -720,7 +720,9 @@ class Login
                     return false;
                 }
                 // database query:
-                $this->db_connection->exec("SET autocommit=0");
+                if ($this->db_type == 'mysql') {
+                    $this->db_connection->exec("SET autocommit=0");
+                }
                 $this->db_connection->exec(
                     ($this->db_type == 'sqlite' ? "BEGIN TRANSACTION;" : "START TRANSACTION;"));
 
@@ -741,11 +743,15 @@ class Login
                     if($this->sendPasswordResetMail($user_name, $result_row->user_email, $user_password_reset_hash))
                     {
                         $this->db_connection->exec("COMMIT;");
-                        $this->db_connection->exec("SET autocommit=0");
+                        if ($this->db_type == 'mysql') {
+                            $this->db_connection->exec("SET autocommit=0");
+                        }
                         return true;
                     } else {
                         $this->db_connection->exec("ROLLBACK;");
-                        $this->db_connection->exec("SET autocommit=0");
+                        if ($this->db_type == 'mysql') {
+                            $this->db_connection->exec("SET autocommit=0");
+                        }
                         return false;
                     }
 

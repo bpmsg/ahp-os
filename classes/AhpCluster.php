@@ -70,6 +70,7 @@ class AhpCluster extends AhpGroup
     private $srt = array();     // Indices for clustered similarity matrix
     private $border = array();  // Cluster borders
     private $bm;                // Minimum of similarity matrix in percent
+    private $fct;               // S or S* (homogeneity or AHP consensus)
 
 
     /*
@@ -592,7 +593,7 @@ class AhpCluster extends AhpGroup
 
                 $val = 100 * $this->clMat[$i][$j];
                 $jv = (int) ($val - $this->bm) / $stp;
-                $style .= "background-color:" . $this->csc[$jv] . ";padding:$pad;";
+                $style .= "background-color:" . $this->csc[(int) $jv] . ";padding:$pad;";
                 echo "<td class='ca sm' style='$style;'>";
 
                 if ($this->sampleCnt < self::FULLMAT) {
