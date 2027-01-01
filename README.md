@@ -51,10 +51,47 @@ defined. If you expect to have less than hundred users, sqlite will
 work fine. Using `mysql`, create an empty database first.
 **Note: Please ensure that php PDO drivers are enabled.** 
 You can check with phpinfo() under PDO, PDO support. 
-Run `db/ahp-sql-create.php` to create the necessary tables and triggers.
+Open `http://your-web-root/ahp/db/ahp-sql-create.php` in your web browser
+to create the necessary tables and triggers.
 
 AHP-OS is tested to run with PHP version 7.2, 7.3, 7.4 and 8.3, 
 sqlite 3 and MariaDB 10.3 and 10.11.
+
+### Protect the db folder
+
+With `sqlite`, the folder `db` holds the database with all user data.
+It must not be possible to download it. The file `db/.htaccess` blocks
+web access to everything in this folder except `ahp-sql-create.php`.
+AHP-OS itself is not affected, as it does not open the database through
+the web server.
+
+**Apache 2.4** only reads this file if overrides are allowed. On many
+systems they are off by default. In this case, add to your site
+configuration (adjust the path) and reload Apache:
+
+```
+<Directory /var/www/html/ahp/db>
+    AllowOverride AuthConfig
+</Directory>
+```
+
+**Other web servers** ignore `.htaccess`, so you need to add a rule
+yourself. For nginx, place this before the other `location` blocks with
+regular expressions (adjust the path):
+
+```
+location ~ ^/ahp/db/(?!ahp-sql-create\.php$) {
+    deny all;
+}
+```
+
+**Check it:** after the installation, open
+`http://your-web-root/ahp/db/ahp_os.db` in your web browser. You should
+get "403 Forbidden". If the file is downloaded, the folder is not
+protected.
+
+Once the tables have been created, `ahp-sql-create.php` is no longer
+needed and can be deleted.
 
 ## Usage
 
@@ -140,6 +177,7 @@ ahp-\
      |           PhpUtil (General functions)
      |           WebHtml (header/footer for html output)
      |-- db -\ 
+     |        .htaccess (blocks web access to this folder)
      |        ahp_os.db (sqlite database when used)
      |        ahp-sql-create (for installation only,
      |                        generates sql tables & triggers)

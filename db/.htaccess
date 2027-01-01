@@ -1,0 +1,10 @@
+# Block web access to this folder, as it holds the SQLite database.
+# Needs Apache 2.4 with "AllowOverride AuthConfig" or "AllowOverride All".
+# For other web servers see "Protect the db folder" in README.md.
+Require all denied
+
+# The installation script has to be opened in the web browser.
+# It can be deleted once the tables have been created.
+<Files "ahp-sql-create.php">
+    Require all granted
+</Files>
