@@ -273,6 +273,6 @@ The work is published under GNU GENERAL PUBLIC LICENSE Version 3.
 2022-02-17 - Import/Export function for projects added
              ToDo: translation, move menu to views  
 2022-03-01 - Group consensus cluster analysis added (experimental)  
-2023-12-30 - Turkish translation, text field lenth for criteria set to 99  
+2023-12-30 - Turkish translation, text field length for criteria set to 99  
 2024-06-28 - Russian translation added
 
