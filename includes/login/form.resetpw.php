@@ -7,11 +7,14 @@ if ($login->passwordResetWasSuccessful() == true && $login->passwordResetLinkIsV
     // show the request-a-password-reset or type-your-new-password form
 
     if ($login->passwordResetLinkIsValid() == true) {
+        // values from the email link, or from this form if it is shown again
+        $resetUser = $_POST['user_name'] ?? $_GET['user_name'];
+        $resetCode = $_POST['user_password_reset_hash'] ?? $_GET['verification_code'];
         ?>
 		<form method="post" action="do-reset-pw.php" name="new_password_form">
 		<fieldset>
-	   <input type='hidden' name='user_name' value='<?php echo $_GET['user_name']; ?>' />
-	   <input type='hidden' name='user_password_reset_hash' value='<?php echo $_GET['verification_code']; ?>' />
+	   <input type='hidden' name='user_name' value='<?php echo htmlspecialchars($resetUser, ENT_QUOTES); ?>' />
+	   <input type='hidden' name='user_password_reset_hash' value='<?php echo htmlspecialchars($resetCode, ENT_QUOTES); ?>' />
 	   <label for="user_password_new"><?php echo $login->lgTxt->wrd['pw']; ?></label><br>
 	   <input id="user_password_new" type="password" name="user_password_new" pattern=".{6,}" required autocomplete="off" /><br>
 	   <label for="user_password_repeat"><?php echo $login->lgTxt->wrd['pwr']; ?></label><br>
