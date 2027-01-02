@@ -326,7 +326,7 @@ class LoginAdmin extends Login
                 return false;
             }
             // generate random hash for reactivation (40 char string)
-            $hash = sha1(uniqid(mt_rand(), true));
+            $hash = bin2hex(random_bytes(20));
             $actv = 0;
             $dttm = date("Y-m-d H:i:s");
             $this->db_connection->exec(

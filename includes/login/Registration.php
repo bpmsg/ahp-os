@@ -219,7 +219,7 @@ class Registration
                         array('cost' => $hash_cost_factor)
                     );
                 // --- generate random hash for email verification (40 char string)
-                $user_activation_hash = sha1(uniqid(mt_rand(), true));
+                $user_activation_hash = bin2hex(random_bytes(20));
 
                 // --- write new users data into database
                 try {

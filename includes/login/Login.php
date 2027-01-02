@@ -123,6 +123,14 @@ class Login
                 $_POST['user_password_new'],
                 $_POST['user_password_repeat']
             );
+            // not accepted, e.g. passwords differ: if the code is still
+            // valid, show the new password form again
+            if (!$this->password_reset_was_successful) {
+                $this->checkIfEmailVerificationCodeIsValid(
+                    $_POST['user_name'],
+                    $_POST['user_password_reset_hash']
+                );
+            }
         }
     }
 
@@ -904,10 +912,14 @@ class Login
             // write users new hash into database
             $query_update = $this->db_connection->prepare(
                 "UPDATE users SET user_password_hash = :user_password_hash,
-                            user_password_reset_hash = NULL, user_password_reset_timestamp = NULL
+                            user_password_reset_hash = NULL, user_password_reset_timestamp = NULL,
+                            user_rememberme_token = NULL
                  WHERE user_name = :user_name 
-                 AND user_password_reset_hash = :user_password_reset_hash;"
+                 AND user_password_reset_hash = :user_password_reset_hash
+                 AND user_password_reset_timestamp > :one_hour_ago;"
             );
+            // the link is valid for one hour, also when the form is submitted
+            $query_update->bindValue(':one_hour_ago', time() - 3600, PDO::PARAM_INT);
             $query_update->bindValue(':user_password_hash', $user_password_hash, PDO::PARAM_STR);
             $query_update->bindValue(':user_password_reset_hash', $user_password_reset_hash, PDO::PARAM_STR);
             $query_update->bindValue(':user_name', $user_name, PDO::PARAM_STR);
@@ -920,7 +932,7 @@ class Login
                 $this->messages[] = $this->lgTxt->msg['pwCok'];
             } else {
                 // MESSAGE_PASSWORD_CHANGE_FAILED
-                $this->errors[] = $this->lgTxt->msg['pwCf'];
+                $this->errors[] = $this->lgTxt->err['pwCf'];
             }
         }
     }
