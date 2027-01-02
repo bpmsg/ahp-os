@@ -30,6 +30,24 @@
  */
 
 
+/*
+ ***********************************************************************
+ *  REQUIRED: AHP-OS does not start until both values are filled in.
+ *
+ *  SITE_ORIGIN: fixed address of your site, without a path and without
+ *  a slash at the end, for example 'https://www.example.com'. All links
+ *  in emails use it. Never take it from the request (HTTP_HOST): a
+ *  forged host name could send password reset codes to another site.
+ *
+ *  COOKIE_SECRET_KEY: your own random value, for example the output of
+ *  php -r "echo bin2hex(random_bytes(32));"
+ *  Keep it secret. After a change, users with a "remember me" cookie
+ *  have to log in again.
+ ***********************************************************************
+ */
+    define('SITE_ORIGIN', '');
+    define('COOKIE_SECRET_KEY', '');
+
 /*  
  ***********************************************************************
  *  When updating the productive system:
@@ -159,7 +177,15 @@
     // --- COOKIES
     define('COOKIE_RUNTIME', 1209600); // 1209600 seconds = 2 weeks
     define('COOKIE_DOMAIN', "." . MY_DOMAIN); // like '.mydomain.com'
-    define('COOKIE_SECRET_KEY', 'ZJ|>}Z8e:AH^9lZHo;E9yTpV'); // random value here
+
+    // --- Stop if the required settings at the top are missing
+    if (!preg_match('~^https?://[a-z0-9.-]+(:[0-9]+)?$~i', SITE_ORIGIN)
+        || strlen(COOKIE_SECRET_KEY) < 32) {
+        http_response_code(503);
+        exit("AHP-OS is not configured yet: please set SITE_ORIGIN and "
+            . "COOKIE_SECRET_KEY (32 characters or more) in includes/config.php.");
+    }
+    define('MAIL_FROM', "webmaster@" . parse_url(SITE_ORIGIN, PHP_URL_HOST));
 
     define('APP', "AHP-OS");          // Application name
     define('AUTHOR', "Klaus D. Goepel"); // Program Author
@@ -182,20 +208,21 @@
     // --- Configuration for: password reset email data
     define(
         'EMAIL_PASSWORDRESET_URL',
-        htmlspecialchars( PROT . MY_DOMAIN . BASE . "includes/login/do/do-reset-pw.php")
+        SITE_ORIGIN . BASE . "includes/login/do/do-reset-pw.php"
     );
-    define('EMAIL_PASSWORDRESET_FROM', "webmaster@" . MY_DOMAIN);
-    define('EMAIL_PASSWORDRESET_FROM_NAME', "webmaster");
-    define('EMAIL_PASSWORDRESET_SUBJECT', APP . " Password reset");
-    define('EMAIL_PASSWORDRESET_CONTENT', "Please click on this link to reset your password:");
+    define('EMAIL_PASSWORDRESET_FROM', MAIL_FROM);
+    define('EMAIL_PASSWORDRESET_FROM_NAME', APP);
+    define('EMAIL_PASSWORDRESET_SUBJECT', "Reset your " . APP . " password");
+    define('EMAIL_PASSWORDRESET_CONTENT', "We received a request to reset the password of your " . APP . " account.\n\nTo choose a new password, open this link within the next hour:\n");
+    define('EMAIL_PASSWORDRESET_INFO', "\n\nIf you did not ask for this, you can ignore this email. Your password stays the same.\n\n" . APP . "\n" . SITE_ORIGIN . BASE);
 
     // --- Configuration for verification email data
     define(
         'EMAIL_VERIFICATION_URL',
-        htmlspecialchars( PROT . MY_DOMAIN . BASE .  "includes/login/do/do-register.php")
+        SITE_ORIGIN . BASE . "includes/login/do/do-register.php"
     );
-    define('EMAIL_VERIFICATION_FROM', "webmaster@" . MY_DOMAIN);
-    define('EMAIL_VERIFICATION_FROM_NAME', "webmaster");
+    define('EMAIL_VERIFICATION_FROM', MAIL_FROM);
+    define('EMAIL_VERIFICATION_FROM_NAME', APP);
     define('EMAIL_VERIFICATION_SUBJECT', APP . " Account activation");
     define('EMAIL_VERIFICATION_CONTENT', "Please click on this link and then login to activate your account:\n");
     define('EMAIL_VERIFICATION_INFO', "\nIf you don't activate and login within the next 24 hours, the activation link and your registration will expire, and you need to register again.");
@@ -214,8 +241,8 @@
     define('URL_HOME', "//" . MY_DOMAIN) ;       // --- Home link url
     define('SITE_URL', "//" . MY_DOMAIN . BASE); // --- Site link url
 
-    if (version_compare(PHP_VERSION, '5.5.0', '<')) {
-        exit("Sorry, this script does not run on a PHP version smaller than 5.5.0 !");
+    if (version_compare(PHP_VERSION, '7.3.0', '<')) {
+        exit("Sorry, this script does not run on a PHP version smaller than 7.3.0 !");
     }
 
     // --- GLOBALS

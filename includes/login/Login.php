@@ -221,8 +221,8 @@ class Login
             list($user_id, $token, $hash)
                 = explode(':', $_COOKIE['rememberme']);
             // check cookie hash validity
-            if ($hash == hash('sha256', $user_id . ':' . $token
-                . COOKIE_SECRET_KEY) && !empty($token)) {
+            if (!empty($token) && hash_equals(hash('sha256', $user_id . ':' . $token
+                . COOKIE_SECRET_KEY), (string) $hash)) {
                 // cookie looks good, try to select corresponding user
                 if ($this->databaseConnection()) {
                     // get real token from database (and all other data)
@@ -439,7 +439,7 @@ class Login
     {
         if ($this->databaseConnection()) {
             // generate 64 char random string and store it in current user data
-            $random_token_string = hash('sha256', mt_rand());
+            $random_token_string = bin2hex(random_bytes(32));
             $sth = $this->db_connection->prepare(
                 "UPDATE users SET user_rememberme_token = :user_rememberme_token 
                  WHERE user_id = :user_id"
@@ -456,7 +456,14 @@ class Login
             $cookie_string_hash = hash('sha256', $cookie_string_first_part . COOKIE_SECRET_KEY);
             $cookie_string = $cookie_string_first_part . ':' . $cookie_string_hash;
             // set cookie
-            setcookie('rememberme', $cookie_string, time() + COOKIE_RUNTIME, "/", COOKIE_DOMAIN);
+            setcookie('rememberme', $cookie_string, array(
+                'expires' => time() + COOKIE_RUNTIME,
+                'path' => '/',
+                'domain' => COOKIE_DOMAIN,
+                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                'httponly' => true,
+                'samesite' => 'Lax'
+            ));
         }
     }
 
@@ -479,7 +486,14 @@ class Login
         // set the rememberme-cookie to ten years ago (3600sec * 365 days * 10).
         // that's obivously the best practice to kill a cookie via php
         // @see http://stackoverflow.com/a/686166/1114320
-        setcookie('rememberme', false, time() - (3600 * 3650), '/', COOKIE_DOMAIN);
+        setcookie('rememberme', '', array(
+            'expires' => time() - (3600 * 3650),
+            'path' => '/',
+            'domain' => COOKIE_DOMAIN,
+            'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ));
     }
 
 
@@ -709,7 +723,7 @@ class Login
         } else {
             $temporary_timestamp = time();
             // generate random hash for email password reset verification (40 char string)
-            $user_password_reset_hash = sha1(uniqid(mt_rand(), true));
+            $user_password_reset_hash = bin2hex(random_bytes(20));
             $result_row = $this->getUserfmEmail($user_email);
             // if this user exists
             if (isset($result_row->user_id)) {
@@ -804,7 +818,9 @@ class Login
 
         $link = EMAIL_PASSWORDRESET_URL.'?user_name='.urlencode($user_name)
             .'&verification_code='.urlencode($user_password_reset_hash);
-        $mail->Body = EMAIL_PASSWORDRESET_CONTENT . ' ' . $link;
+        $mail->CharSet = 'UTF-8';
+        $mail->Body = "Hello " . $user_name . ",\n\n" . rtrim(EMAIL_PASSWORDRESET_CONTENT) . "\n" . $link
+            . (defined('EMAIL_PASSWORDRESET_INFO') ? EMAIL_PASSWORDRESET_INFO : '');
 
         if (!$mail->Send()) {
             // MESSAGE_PASSWORD_RESET_MAIL_FAILED
@@ -835,7 +851,7 @@ class Login
 
             // if this user exists and have the same hash in database
             if (isset($result_row->user_id)
-                && $result_row->user_password_reset_hash == $verification_code) {
+                && hash_equals((string) $result_row->user_password_reset_hash, (string) $verification_code)) {
                 $timestamp_one_hour_ago = time() - 3600; // 3600 seconds are 1 hour
 
                 if ($result_row->user_password_reset_timestamp > $timestamp_one_hour_ago) {

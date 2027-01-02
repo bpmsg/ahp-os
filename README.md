@@ -43,7 +43,9 @@ In your http root directory:
 Create a `config.php` file, or duplicate the `config-sample.php` file
 in the `includes` directory and rename it to `config.php`.
 Edit/modify `includes/config.php` to set your database and mail 
-parameters. Set permission for `config.php` to 640.
+parameters. You must also fill in `SITE_ORIGIN` (the address of your 
+site) and your own random `COOKIE_SECRET_KEY`; AHP-OS does not start 
+without them. Set permission for `config.php` to 640.
 Run "composer install" to install dependencies.
 
 As a database, either **`sqlite`** or **`mysql`** (MariaDB) can be 
@@ -54,7 +56,7 @@ You can check with phpinfo() under PDO, PDO support.
 Open `http://your-web-root/ahp/db/ahp-sql-create.php` in your web browser
 to create the necessary tables and triggers.
 
-AHP-OS is tested to run with PHP version 7.2, 7.3, 7.4 and 8.3, 
+AHP-OS is tested to run with PHP version 7.3, 7.4 and 8.3, 
 sqlite 3 and MariaDB 10.3 and 10.11.
 
 ### Protect the db folder
